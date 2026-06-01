@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package chatly.presence;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service PresenceService {
+  rpc SetOnline(SetOnlineRequest) returns (google.protobuf.Empty);
+  rpc SetOffline(SetOfflineRequest) returns (google.protobuf.Empty);
+  rpc GetPresence(GetPresenceRequest) returns (PresenceResponse);
+  rpc GetBulkPresence(GetBulkPresenceRequest) returns (BulkPresenceResponse);
+}
+
+message SetOnlineRequest {
+  string userId = 1;
+  string clientId = 2;
+}
+
+message SetOfflineRequest {
+  string userId = 1;
+  string clientId = 2;
+}
+
+message GetPresenceRequest {
+  string userId = 1;
+}
+
+message PresenceResponse {
+  string userId = 1;
+  bool online = 2;
+  google.protobuf.Timestamp lastSeen = 3;
+  repeated string clientIds = 4;
+}
+
+message GetBulkPresenceRequest {
+  repeated string userIds = 1;
+}
+
+message BulkPresenceResponse {
+  repeated PresenceResponse presences = 1;
+}

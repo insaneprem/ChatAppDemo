@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package chatly.chat;
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service ChatService {
+  rpc CreateGroup(CreateGroupRequest) returns (GroupResponse);
+  rpc UpdateGroup(UpdateGroupRequest) returns (GroupResponse);
+  rpc AddMember(MemberRequest) returns (GroupResponse);
+  rpc RemoveMember(MemberRequest) returns (GroupResponse);
+  rpc LeaveGroup(LeaveGroupRequest) returns (google.protobuf.Empty);
+  rpc GetGroup(GetGroupRequest) returns (GroupResponse);
+}
+
+message CreateGroupRequest {
+  string name = 1;
+  string creatorId = 2;
+  repeated string memberIds = 3;
+  string avatarUrl = 4;
+  string description = 5;
+}
+
+message UpdateGroupRequest {
+  string groupId = 1;
+  string userId = 2;
+  string name = 3;
+  string avatarUrl = 4;
+  string description = 5;
+}
+
+message MemberRequest {
+  string groupId = 1;
+  string adminId = 2;
+  string memberId = 3;
+}
+
+message LeaveGroupRequest {
+  string groupId = 1;
+  string memberId = 2;
+}
+
+message GetGroupRequest {
+  string groupId = 1;
+  string userId = 2;
+}
+
+message GroupInfo {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string avatarUrl = 4;
+  string creatorId = 5;
+  repeated string adminIds = 6;
+  repeated string memberIds = 7;
+  google.protobuf.Timestamp createdAt = 8;
+  google.protobuf.Timestamp updatedAt = 9;
+}
+
+message GroupResponse {
+  GroupInfo group = 1;
+}

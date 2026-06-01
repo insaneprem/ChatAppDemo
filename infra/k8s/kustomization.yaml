@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - configmap.yaml
+  - databases.yaml
+  - auth-service.yaml
+  - user-service.yaml
+  - message-service.yaml
+  - presence-service.yaml
+  - chat-service.yaml
+  - notification-service.yaml
+  - media-service.yaml
+  - api-gateway.yaml

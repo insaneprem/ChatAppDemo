@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package chatly.message;
+
+import "google/protobuf/timestamp.proto";
+
+service MessageService {
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+  rpc GetMessages(GetMessagesRequest) returns (GetMessagesResponse);
+  rpc GetConversations(GetConversationsRequest) returns (GetConversationsResponse);
+  rpc UpdateMessageStatus(UpdateStatusRequest) returns (UpdateStatusResponse);
+  rpc EditMessage(EditMessageRequest) returns (MessageResponse);
+  rpc DeleteMessage(DeleteMessageRequest) returns (MessageResponse);
+  rpc ReactMessage(ReactMessageRequest) returns (MessageResponse);
+}
+
+enum MessageStatus {
+  SENT = 0;
+  DELIVERED = 1;
+  READ = 2;
+}
+
+enum MessageType {
+  TEXT = 0;
+  IMAGE = 1;
+  VIDEO = 2;
+  AUDIO = 3;
+  FILE = 4;
+}
+
+message Reaction {
+  string userId = 1;
+  string emoji = 2;
+  google.protobuf.Timestamp createdAt = 3;
+}
+
+message Message {
+  string id = 1;
+  string senderId = 2;
+  string receiverId = 3;
+  string content = 4;
+  MessageType type = 5;
+  MessageStatus status = 6;
+  google.protobuf.Timestamp createdAt = 7;
+  google.protobuf.Timestamp updatedAt = 8;
+  string conversationId = 9;
+  string replyToId = 10;
+  string mediaUrl = 11;
+  repeated Reaction reactions = 12;
+}
+
+message SendMessageRequest {
+  string senderId = 1;
+  string receiverId = 2;
+  string content = 3;
+  MessageType type = 4;
+  string replyToId = 5;
+  string mediaUrl = 6;
+  string conversationId = 7;
+}
+
+message SendMessageResponse {
+  Message message = 1;
+}
+
+message GetMessagesRequest {
+  string conversationId = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+  string query = 4;
+}
+
+message GetMessagesResponse {
+  repeated Message messages = 1;
+}
+
+message GetConversationsRequest {
+  string userId = 1;
+  int32 limit = 2;
+  int32 offset = 3;
+}
+
+message Conversation {
+  string id = 1;
+  string type = 2; // "DIRECT" or "GROUP"
+  string name = 3;
+  string avatarUrl = 4;
+  Message lastMessage = 5;
+  int32 unreadCount = 6;
+  google.protobuf.Timestamp updatedAt = 7;
+}
+
+message GetConversationsResponse {
+  repeated Conversation conversations = 1;
+}
+
+message UpdateStatusRequest {
+  string messageId = 1;
+  MessageStatus status = 2;
+  string userId = 3;
+}
+
+message UpdateStatusResponse {
+  bool success = 1;
+}
+
+message EditMessageRequest {
+  string messageId = 1;
+  string senderId = 2;
+  string newContent = 3;
+}
+
+message DeleteMessageRequest {
+  string messageId = 1;
+  string senderId = 2;
+}
+
+message MessageResponse {
+  Message message = 1;
+}
+
+message ReactMessageRequest {
+  string messageId = 1;
+  string userId = 2;
+  string emoji = 3;
+  string action = 4; // "ADD" or "REMOVE"
+}

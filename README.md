@@ -1,159 +1,129 @@
-# Turborepo starter
+# 🚀 Chatly — Distributed Real-Time Chat Platform
 
-This Turborepo starter is maintained by the Turborepo core team.
+A **WhatsApp-inspired** full-stack chat application built with a microservices architecture, demonstrating production-grade distributed systems patterns.
 
-## Using this example
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript" />
+  <img src="https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" />
+  <img src="https://img.shields.io/badge/gRPC-Service%20Mesh-244C5A" />
+  <img src="https://img.shields.io/badge/Kafka-Event%20Streaming-231F20?logo=apachekafka" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker" />
+</p>
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
+## ✨ Key Features
+
+- **Real-time messaging** with WebSocket + delivery receipts (✓ sent, ✓✓ delivered, ✓✓ read)
+- **Typing indicators** and **online presence** with Redis TTL heartbeats
+- **Group chats** with admin roles, member management, and CRDT conflict resolution
+- **Full-text search** across messages using MongoDB text indexes
+- **File uploads** with swappable storage (Cloudinary / Local) via Adapter pattern
+- **Notification system** with Strategy pattern + Dead Letter Queue
+- **JWT auth** with refresh token rotation and Google OAuth
+- **CQRS + Event Sourcing** via Kafka event streams
+
+## 🏗️ Architecture
+
+```
+Client (Next.js) → API Gateway (REST/WebSocket) → Microservices (gRPC)
+                                                       ↓
+                                              PostgreSQL / MongoDB / Redis
+                                                       ↓
+                                              Kafka + RabbitMQ (Events)
 ```
 
-## What's inside?
+**8 independent services**: Auth, User, Message, Presence, Chat, Notification, Media, API Gateway
 
-This Turborepo includes the following packages/apps:
+## 🚀 Quick Start
 
-### Apps and Packages
+### Prerequisites
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- Node.js 20+ & npm 9+
+- Docker Desktop
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+### 1. Install dependencies
 
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+npm install
 ```
 
-Without global `turbo`, use your package manager:
+### 2. Start infrastructure
 
-```sh
-cd my-turborepo
-npx turbo build
-npm dlx turbo build
-npm exec turbo build
+```bash
+cd infra/docker && docker-compose up -d
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 3. Build & run
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+```bash
+npm run build
 
-```sh
-turbo build --filter=docs
+# Option A: Run all services at once (monolith mode)
+cd services/monolith && npm run dev
+
+# Option B: Run services individually (see docs/GUIDE.md)
 ```
 
-Without global `turbo`:
+### 4. Start frontend
 
-```sh
-npx turbo build --filter=docs
-npm exec turbo build --filter=docs
-npm exec turbo build --filter=docs
+```bash
+cd apps/web && npm run dev
+# Open http://localhost:3000
 ```
 
-### Develop
+## 📖 Documentation
 
-To develop all apps and packages, run the following command:
+- **[Complete Project Guide](docs/GUIDE.md)** — Architecture diagrams, API reference, deployment guide, testing instructions
+- **[Deployment Guide](docs/deployment.md)** — Step-by-step Render + Vercel deployment
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## 🛠️ Tech Stack
 
-```sh
-cd my-turborepo
-turbo dev
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js 16, React 19, Vanilla CSS (dark glassmorphism) |
+| Gateway | Express, WebSocket (ws), JWT Auth |
+| Services | gRPC, Protobuf, TypeScript |
+| Databases | PostgreSQL 16, MongoDB 7, Redis 7 |
+| Messaging | Apache Kafka, RabbitMQ |
+| DevOps | Turborepo, Docker Compose, Kubernetes, k6 |
+
+## 📐 Design Patterns
+
+| Pattern | Service | Purpose |
+|---|---|---|
+| CQRS + Event Sourcing | Message | Separate reads/writes via Kafka |
+| Strategy | Notification | Pluggable notification channels |
+| Factory + Adapter | Media | Swappable storage backends |
+| CRDT (Vector Clock + LWW) | Chat | Conflict-free concurrent edits |
+| Observer / Pub-Sub | Gateway | Real-time event fan-out |
+| Repository | All | Abstracted data access |
+
+## 📁 Project Structure
+
+```
+├── apps/web/          → Next.js frontend
+├── services/
+│   ├── auth-service/  → JWT + bcrypt + OAuth
+│   ├── user-service/  → Profiles + contacts + Redis cache
+│   ├── message-service/ → CQRS + Kafka events
+│   ├── presence-service/ → Redis heartbeats
+│   ├── chat-service/  → Groups + CRDTs
+│   ├── notification-service/ → Strategy + DLQ
+│   ├── media-service/ → Factory + Adapter
+│   ├── api-gateway/   → REST→gRPC + WebSocket hub
+│   └── monolith/      → All services in 1 process
+├── packages/
+│   ├── proto/         → Protobuf definitions (5 .proto files)
+│   └── shared/        → Error classes, CRDT, types, utils
+├── infra/
+│   ├── docker/        → Docker Compose (6 containers)
+│   ├── k8s/           → Kubernetes manifests
+│   └── scripts/       → k6 load tests
+└── docs/              → Architecture guide + deployment docs
 ```
 
-Without global `turbo`, use your package manager:
+## 📜 License
 
-```sh
-cd my-turborepo
-npx turbo dev
-npm exec turbo dev
-npm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-npm exec turbo dev --filter=web
-npm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-npm exec turbo login
-npm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-npm exec turbo link
-npm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+MIT

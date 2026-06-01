@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chatly
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: chatly-config
+  namespace: chatly
+data:
+  AUTH_SERVICE_URL: "auth-service.chatly.svc.cluster.local:50051"
+  USER_SERVICE_URL: "user-service.chatly.svc.cluster.local:50052"
+  MESSAGE_SERVICE_URL: "message-service.chatly.svc.cluster.local:50053"
+  CHAT_SERVICE_URL: "chat-service.chatly.svc.cluster.local:50055"
+  PRESENCE_SERVICE_URL: "presence-service.chatly.svc.cluster.local:50054"
+  MEDIA_SERVICE_URL: "media-service.chatly.svc.cluster.local:50057"
+  REDIS_URL: "redis://redis.chatly.svc.cluster.local:6379"
+  REDIS_HOST: "redis.chatly.svc.cluster.local"
+  REDIS_PORT: "6379"
+  KAFKA_BROKERS: "kafka.chatly.svc.cluster.local:9092"
+  RABBITMQ_URL: "amqp://chatly:chatly_dev@rabbitmq.chatly.svc.cluster.local:5672"
+  DATABASE_URL: "postgresql://chatly:chatly_dev@postgres.chatly.svc.cluster.local:5432/chatly_db"
+  MONGO_URI: "mongodb://mongo.chatly.svc.cluster.local:27017/chatly_messages?replicaSet=rs0"
+  PORT: "5000"
+  AUTH_SERVICE_PORT: "50051"
+  USER_SERVICE_PORT: "50052"
+  MESSAGE_SERVICE_PORT: "50053"
+  PRESENCE_SERVICE_PORT: "50054"
+  CHAT_SERVICE_PORT: "50055"
+  NOTIFICATION_SERVICE_PORT: "50056"
+  MEDIA_SERVICE_PORT: "50057"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: chatly-secret
+  namespace: chatly
+type: Opaque
+data:
+  JWT_ACCESS_SECRET: Y2hhdGx5X2FjY2Vzc19zZWNyZXRfMTIzX2NoYW5nZV9pbl9wcm9k
+  JWT_REFRESH_SECRET: Y2hhdGx5X3JlZnJlc2hfc2VjcmV0XzQ1Nl9jaGFuZ2VfaW5fcHJvZA==
